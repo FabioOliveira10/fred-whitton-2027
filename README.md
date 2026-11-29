@@ -1,8 +1,10 @@
 # Fred Whitton 2027: ballot group list
 
+**Live:** https://fabiooliveira10.github.io/fred-whitton-2027/ (set up 29 November 2026; steps 1 to 4 below are done)
+
 Riders add their details on their phones. The organiser sees them live, makes groups and exports.
 
-🗓 **Ballot: 1 to 10 December 2026, closes 21:00.** Aim to go live by Monday 30 November.
+🗓 **Ballot: 1 to 10 December 2026, closes 21:00.**
 
 ## 🟦 Step 1: Firebase (about 10 minutes, free Spark plan)
 
