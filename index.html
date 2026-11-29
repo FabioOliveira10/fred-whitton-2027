@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Fred Whitton 2027 Ballot Groups</title>
+  <meta property="og:title" content="Fred Whitton 2027: join our ballot list">
+  <meta property="og:description" content="Add your details before the ballot closes on 10 December.">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <h1>Fred Whitton 2027</h1>
+      <p>Sunday 9 May 2027 · Our ballot groups</p>
+      <div id="status" class="status" data-state="connecting" role="status"><span class="dot"></span><span id="statusText">Connecting…</span></div>
+      <nav>
+        <a id="tabRider" href="#rider">🚴 Rider</a>
+        <a id="tabOrganiser" href="#organiser">🔒 Organiser</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <noscript><p class="message bad">Turn on JavaScript to use this page.</p></noscript>
+    <p id="demoBanner" class="message wait" hidden><strong>Demo mode.</strong> Nothing is shared yet. Add your Firebase settings before sending the link.</p>
+
+    <section class="card">
+      <h2>Share this link</h2>
+      <input id="shareUrl" readonly aria-label="Shareable link">
+      <div class="row">
+        <button type="button" id="copyLink">Copy link</button>
+        <a id="shareWhatsApp" class="button quiet" target="_blank" rel="noopener">Send on WhatsApp</a>
+      </div>
+    </section>
+
+    <div id="riderView">
+      <section class="card rules">
+        <h2>Ballot rules</h2>
+        <ul>
+          <li>📅 <b>1 to 10 Dec 2026</b>. Closes 21:00.</li>
+          <li>👥 Enter <b>solo</b> or in a group of <b>2, 3 or 4</b>.</li>
+          <li>🤝 Groups are <b>all in or none in</b>.</li>
+          <li>👑 Only the <b>captain</b> hears the result.</li>
+          <li>⚠️ <b>One entry each.</b> Duplicates are excluded.</li>
+          <li>🆕 First-timers get the first-draw advantage <b>only if they enter solo</b>.</li>
+        </ul>
+        <p class="warn"><b>This form is not the ballot entry.</b> It is our group list. Entries are made on the <a href="https://fredwhittonchallenge.co.uk/entry/" target="_blank" rel="noopener">official website</a>.</p>
+      </section>
+
+      <form id="riderForm" class="card" novalidate>
+        <h2>Add your details</h2>
+
+        <h3>About you</h3>
+        <label>Full name<input name="fullName" autocomplete="name" maxlength="80" required></label>
+        <label>Email<input name="email" type="email" autocomplete="email" maxlength="120" required></label>
+        <label>Mobile / WhatsApp<input name="phone" type="tel" autocomplete="tel" maxlength="30" required></label>
+        <label>Date of birth<input name="dob" type="date" autocomplete="bday" min="1920-01-01" max="2011-05-09" required></label>
+        <label>Gender<select name="gender" id="gender" required><option value="">Choose…</option></select></label>
+        <label>Cycling club (optional)<input name="club" maxlength="80"></label>
+
+        <h3>Emergency contact</h3>
+        <label>Their name<input name="emergencyName" maxlength="80" autocomplete="off" required></label>
+        <label>Their phone<input name="emergencyPhone" type="tel" maxlength="30" autocomplete="off" required></label>
+
+        <h3>Your ride</h3>
+        <label>Have you ridden the Fred before?
+          <select name="firstTimer" required>
+            <option value="">Choose…</option>
+            <option value="yes">No, this is my first time</option>
+            <option value="no">Yes, I have ridden it</option>
+          </select>
+        </label>
+        <label>Group size you want
+          <select name="prefSize" required>
+            <option value="">Choose…</option>
+            <option value="1">Solo</option>
+            <option value="2">Group of 2</option>
+            <option value="3">Group of 3</option>
+            <option value="4">Group of 4</option>
+          </select>
+        </label>
+
+        <p id="privacyText" class="muted"></p>
+        <label class="check"><input type="checkbox" name="consent" required> I agree to my details being used this way, and my emergency contact knows I have shared theirs.</label>
+
+        <div id="formMessage" class="message" role="alert" hidden></div>
+        <button type="submit" id="submitButton">Add me to the list</button>
+      </form>
+    </div>
+
+    <div id="organiserView" hidden>
+      <section id="signInCard" class="card">
+        <h2>Organiser sign-in</h2>
+        <form id="signInForm">
+          <label>Organiser email<input id="orgEmail" type="email" autocomplete="username" required></label>
+          <label>Passcode<input id="orgPass" type="password" autocomplete="current-password" required></label>
+          <p id="signInError" class="error" role="alert"></p>
+          <button type="submit">Sign in</button>
+        </form>
+        <div id="notAllowed" class="message bad" hidden>
+          Signed in, but this account is not an organiser yet. Add a document with this ID to the <b>organisers</b> collection, then reload:
+          <code id="uid"></code>
+        </div>
+      </section>
+
+      <div id="dashboard" hidden>
+        <section class="stats">
+          <div><b id="statTotal">0</b>riders</div>
+          <div class="amber"><b id="statFirst">0</b>first-timers</div>
+          <div class="green"><b id="statExp">0</b>ridden before</div>
+        </section>
+
+        <section class="card">
+          <h2>Make groups</h2>
+          <label>Group size
+            <select id="size">
+              <option value="auto">Auto balance (up to 4)</option>
+              <option value="4">Up to 4</option>
+              <option value="3">Up to 3</option>
+              <option value="2">Up to 2</option>
+              <option value="1">Everyone solo</option>
+            </select>
+          </label>
+          <label class="check"><input type="checkbox" id="keepSolo" checked> Keep riders who chose Solo on their own</label>
+          <label class="check"><input type="checkbox" id="ftSolo"> Keep first-timers solo (keeps their ballot advantage)</label>
+          <p id="ftWarning" class="warn">🆕 First-timers placed in a group <b>lose the first-draw advantage</b>. Tick the box above to protect it.</p>
+          <div class="row">
+            <button type="button" id="shuffle" class="go">🔀 Shuffle groups</button>
+            <button type="button" id="copySummary">Copy WhatsApp group summary</button>
+            <button type="button" id="clearGroups" class="quiet">Clear / reset</button>
+          </div>
+          <p id="stale" class="warn" hidden></p>
+          <div id="groups" class="groups"></div>
+        </section>
+
+        <section class="card">
+          <h2>Riders</h2>
+          <div id="dupes" class="message wait" hidden></div>
+          <ul id="riderList" class="riders"></ul>
+          <div class="row">
+            <button type="button" id="exportCsv">Export CSV</button>
+            <button type="button" id="exportJson" class="quiet">Export JSON</button>
+            <button type="button" id="addSamples" class="quiet">Load 9 sample riders</button>
+            <button type="button" id="signOut" class="quiet">Sign out</button>
+            <button type="button" id="deleteAll" class="danger">Delete all data</button>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <dialog id="copyDialog">
+    <p>Copy this text:</p>
+    <textarea id="copyText" rows="12" readonly></textarea>
+    <form method="dialog"><button>Close</button></form>
+  </dialog>
+  <div id="toast" class="toast" role="status" hidden></div>
+  <script type="module" src="app.js"></script>
+</body>
+</html>
