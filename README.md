@@ -6,6 +6,16 @@ Riders add their details on their phones. The organiser sees them live, makes gr
 
 🗓 **Ballot: 1 to 10 December 2026, closes 21:00.**
 
+## 🔀 How groups work
+
+1. Riders send their details.
+2. The organiser picks the most riders per group (4, 3, 2 or solo).
+3. A randomiser makes the groups. First-timers are split evenly.
+
+Example: 9 riders with 3 first-timers makes 3 groups of 3, one first-timer in each.
+
+Branding: Vobis Digital logo, colours and Manrope font (`assets/`, font licence in `assets/fonts/OFL.txt`).
+
 ## 🟦 Step 1: Firebase (about 10 minutes, free Spark plan)
 
 Go to https://console.firebase.google.com

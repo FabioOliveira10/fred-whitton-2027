@@ -7,17 +7,23 @@
   <title>Fred Whitton 2027 Ballot Groups</title>
   <meta property="og:title" content="Fred Whitton 2027: join our ballot list">
   <meta property="og:description" content="Add your details before the ballot closes on 10 December.">
-  <link rel="stylesheet" href="styles.css">
+  <meta name="theme-color" content="#0F1A2C">
+  <link rel="icon" href="assets/favicon-32.png" sizes="32x32">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+  <link rel="preload" href="assets/fonts/Manrope-Regular.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="styles.css?v=2">
 </head>
 <body>
   <header>
     <div class="wrap">
+      <a class="brand" href="https://vobisdigital.com" target="_blank" rel="noopener"><img src="assets/vobis-logo-reversed.svg" alt="Vobis Digital" width="176" height="38"></a>
       <h1>Fred Whitton 2027</h1>
       <p>Sunday 9 May 2027 · Our ballot groups</p>
       <div id="status" class="status" data-state="connecting" role="status"><span class="dot"></span><span id="statusText">Connecting…</span></div>
       <nav>
-        <a id="tabRider" href="#rider">🚴 Rider</a>
-        <a id="tabOrganiser" href="#organiser">🔒 Organiser</a>
+        <a id="tabRider" href="#rider">Rider</a>
+        <a id="tabOrganiser" href="#organiser">Organiser</a>
       </nav>
     </div>
   </header>
@@ -25,6 +31,12 @@
   <main class="wrap">
     <noscript><p class="message bad">Turn on JavaScript to use this page.</p></noscript>
     <p id="demoBanner" class="message wait" hidden><strong>Demo mode.</strong> Nothing is shared yet. Add your Firebase settings before sending the link.</p>
+
+    <section id="how" class="how">
+      <h2>How groups are made</h2>
+      <p>Once we have everyone’s details, we will use a randomiser to create the groups.</p>
+      <p>Riders who have not done the Fred before will be split evenly between the groups.</p>
+    </section>
 
     <section class="card">
       <h2>Share this link</h2>
@@ -39,12 +51,11 @@
       <section class="card rules">
         <h2>Ballot rules</h2>
         <ul>
-          <li>📅 <b>1 to 10 Dec 2026</b>. Closes 21:00.</li>
-          <li>👥 Enter <b>solo</b> or in a group of <b>2, 3 or 4</b>.</li>
-          <li>🤝 Groups are <b>all in or none in</b>.</li>
-          <li>👑 Only the <b>captain</b> hears the result.</li>
-          <li>⚠️ <b>One entry each.</b> Duplicates are excluded.</li>
-          <li>🆕 First-timers get the first-draw advantage <b>only if they enter solo</b>.</li>
+          <li><b>1 to 10 Dec 2026</b>. Closes 21:00.</li>
+          <li>Enter <b>solo</b> or in a group of <b>2, 3 or 4</b>.</li>
+          <li>Groups are <b>all in or none in</b>.</li>
+          <li>Only the <b>captain</b> hears the result.</li>
+          <li><b>One entry each.</b> Duplicates are excluded.</li>
         </ul>
         <p class="warn"><b>This form is not the ballot entry.</b> It is our group list. Entries are made on the <a href="https://fredwhittonchallenge.co.uk/entry/" target="_blank" rel="noopener">official website</a>.</p>
       </section>
@@ -70,15 +81,6 @@
             <option value="">Choose…</option>
             <option value="yes">No, this is my first time</option>
             <option value="no">Yes, I have ridden it</option>
-          </select>
-        </label>
-        <label>Group size you want
-          <select name="prefSize" required>
-            <option value="">Choose…</option>
-            <option value="1">Solo</option>
-            <option value="2">Group of 2</option>
-            <option value="3">Group of 3</option>
-            <option value="4">Group of 4</option>
           </select>
         </label>
 
@@ -114,20 +116,17 @@
 
         <section class="card">
           <h2>Make groups</h2>
-          <label>Group size
+          <label>Riders per group
             <select id="size">
-              <option value="auto">Auto balance (up to 4)</option>
               <option value="4">Up to 4</option>
               <option value="3">Up to 3</option>
               <option value="2">Up to 2</option>
               <option value="1">Everyone solo</option>
             </select>
           </label>
-          <label class="check"><input type="checkbox" id="keepSolo" checked> Keep riders who chose Solo on their own</label>
-          <label class="check"><input type="checkbox" id="ftSolo"> Keep first-timers solo (keeps their ballot advantage)</label>
-          <p id="ftWarning" class="warn">🆕 First-timers placed in a group <b>lose the first-draw advantage</b>. Tick the box above to protect it.</p>
+          <p id="plan" class="plan" aria-live="polite"></p>
           <div class="row">
-            <button type="button" id="shuffle" class="go">🔀 Shuffle groups</button>
+            <button type="button" id="shuffle" class="go">Shuffle groups</button>
             <button type="button" id="copySummary">Copy WhatsApp group summary</button>
             <button type="button" id="clearGroups" class="quiet">Clear / reset</button>
           </div>
@@ -151,12 +150,16 @@
     </div>
   </main>
 
+  <footer>
+    <div class="wrap">Built by <a href="https://vobisdigital.com" target="_blank" rel="noopener">Vobis Digital</a>. Digital. Made for you.</div>
+  </footer>
+
   <dialog id="copyDialog">
     <p>Copy this text:</p>
     <textarea id="copyText" rows="12" readonly></textarea>
     <form method="dialog"><button>Close</button></form>
   </dialog>
   <div id="toast" class="toast" role="status" hidden></div>
-  <script type="module" src="app.js"></script>
+  <script type="module" src="app.js?v=2"></script>
 </body>
 </html>

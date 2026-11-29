@@ -27,7 +27,6 @@ export function cleanRider(raw) {
     emergencyName: t(raw.emergencyName),
     emergencyPhone: t(raw.emergencyPhone),
     firstTimer: raw.firstTimer === 'yes',
-    prefSize: Number(raw.prefSize),
     consent: raw.consent === true,
   };
   const errors = [];
@@ -45,7 +44,6 @@ export function cleanRider(raw) {
   if (digits(rider.emergencyPhone).length < 10 || rider.emergencyPhone.length > 30) errors.push('Enter a valid emergency phone.');
   else if (digits(rider.emergencyPhone) === digits(rider.phone)) errors.push('Emergency phone must be different from yours.');
   if (!['yes', 'no'].includes(raw.firstTimer)) errors.push('Say if this is your first Fred Whitton.');
-  if (![1, 2, 3, 4].includes(rider.prefSize)) errors.push('Choose a group size.');
   if (!rider.consent) errors.push('Tick the privacy box.');
   return { rider, errors };
 }
@@ -60,26 +58,31 @@ export function shuffle(list, random = Math.random) {
 }
 
 /**
- * Builds groups.
- * size: 'auto' (fewest groups of up to 4, no lone rider if avoidable) or 1 to 4 (maximum per group).
- * Group sizes differ by at most 1, and so does the number of first-timers in each mixed group.
+ * How a draw will look before it is made: size and first-timer count of each group.
+ * size is the maximum riders per group (1 to 4). Uses the fewest groups that fit.
  */
-export function makeGroups(riders, { size = 'auto', keepSolo = true, firstTimersSolo = false } = {}, random = Math.random) {
-  const alone = (r) => (firstTimersSolo && r.firstTimer) || (keepSolo && r.prefSize === 1);
-  const mixed = riders.filter((r) => !alone(r));
-  const max = size === 'auto' ? 4 : Number(size);
-  const count = Math.ceil(mixed.length / max);
+export function planGroups(total, firstTimers, size = 4) {
+  const count = Math.ceil(total / Number(size));
+  const deal = (n, i) => Math.floor(n / count) + (i < n % count ? 1 : 0);
+  return Array.from({ length: count }, (_, i) => ({ size: deal(total, i), first: deal(firstTimers, i) }));
+}
+
+/**
+ * Builds random groups of up to `size` riders.
+ * Group sizes differ by at most 1, and so does the number of first-timers in each group.
+ */
+export function makeGroups(riders, { size = 4 } = {}, random = Math.random) {
+  const count = Math.ceil(riders.length / Number(size));
   const groups = Array.from({ length: count }, () => []);
 
   // Deal first-timers, then everyone else, one at a time round the table.
   const queue = [
-    ...shuffle(mixed.filter((r) => r.firstTimer), random),
-    ...shuffle(mixed.filter((r) => !r.firstTimer), random),
+    ...shuffle(riders.filter((r) => r.firstTimer), random),
+    ...shuffle(riders.filter((r) => !r.firstTimer), random),
   ];
   queue.forEach((r, i) => groups[i % count].push(r));
 
-  const all = [...shuffle(groups, random), ...shuffle(riders.filter(alone), random).map((r) => [r])];
-  return all.map((members) => {
+  return shuffle(groups, random).map((members) => {
     const experienced = members.filter((m) => !m.firstTimer);
     const captain = shuffle(experienced.length ? experienced : members, random)[0];
     return { ids: shuffle(members, random).map((m) => m.id), captain: captain.id };
@@ -140,7 +143,7 @@ export function findDuplicates(riders) {
 const CSV_COLUMNS = [
   ['Full Name', 'fullName'], ['Email', 'email'], ['Mobile', 'phone'], ['Date of Birth', 'dob'], ['Gender', 'gender'],
   ['Club', 'club'], ['Emergency Name', 'emergencyName'], ['Emergency Phone', 'emergencyPhone'],
-  ['First-Timer', 'firstTimer'], ['Preferred Size', 'prefSize'], ['Group', 'group'], ['Captain', 'captain'],
+  ['First-Timer', 'firstTimer'], ['Group', 'group'], ['Captain', 'captain'],
 ];
 
 export function withGroups(riders, resolved) {

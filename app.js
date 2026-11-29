@@ -1,4 +1,4 @@
-import * as L from './logic.js';
+import * as L from './logic.js?v=2';
 import { createStore, isDemo, DuplicateError } from './store.js';
 import { settings } from './firebase-config.js';
 
@@ -104,10 +104,6 @@ $('riderForm').addEventListener('submit', async (e) => {
 });
 
 /* Organiser */
-function options() {
-  return { size: $('size').value, keepSolo: $('keepSolo').checked, firstTimersSolo: $('ftSolo').checked };
-}
-
 async function attempt(action, done) {
   try {
     await action();
@@ -124,6 +120,8 @@ function renderRiders() {
   $('statFirst').textContent = first;
   $('statExp').textContent = riders.length - first;
 
+  renderPlan();
+
   const dupes = L.findDuplicates(riders);
   $('dupes').hidden = !dupes.length;
   $('dupes').replaceChildren(el('strong', {}, 'Possible duplicates'), ...dupes.map((d) => el('div', {}, d)));
@@ -133,7 +131,7 @@ function renderRiders() {
       el('strong', {}, r.fullName),
       el('span', { className: r.firstTimer ? 'tag first' : 'tag' }, r.firstTimer ? 'First-timer' : 'Ridden before')),
     el('details', {},
-      el('summary', {}, `Wants: ${r.prefSize === 1 ? 'solo' : `group of ${r.prefSize}`} · Details`),
+      el('summary', {}, 'Details'),
       el('div', {}, `${r.email} · ${r.phone}`),
       el('div', {}, `Born ${L.formatDob(r.dob)} (${L.ageOn(r.dob)} on ride day) · ${r.gender}`),
       r.club && el('div', {}, `Club: ${r.club}`),
@@ -163,8 +161,9 @@ function renderGroups() {
       el('h3', {}, `Group ${i + 1}`),
       el('p', { className: 'muted' }, `${solo ? 'Solo' : `${g.members.length} riders`} · ${first} first-timer${first === 1 ? '' : 's'}`),
       el('ul', {}, ...g.members.map((m) => el('li', {},
-        `${!solo && m.id === g.captain.id ? '👑 ' : ''}${m.fullName}${m.firstTimer ? ' 🆕' : ''}`,
-        m.prefSize !== g.members.length && el('small', {}, ` wanted ${m.prefSize === 1 ? 'solo' : m.prefSize}`)))),
+        m.fullName,
+        !solo && m.id === g.captain.id && el('span', { className: 'tag' }, 'Captain'),
+        m.firstTimer && el('span', { className: 'tag first' }, 'First-timer')))),
       !solo && el('label', {}, 'Captain',
         el('select', {
           onchange: (e) => {
@@ -179,15 +178,21 @@ function renderGroups() {
   }));
 }
 
-function updateWarning() {
-  $('ftWarning').hidden = $('ftSolo').checked;
+function renderPlan() {
+  const first = riders.filter((r) => r.firstTimer).length;
+  const plan = L.planGroups(riders.length, first, $('size').value);
+  const list = (key) => plan.map((g) => g[key]).join(', ');
+  $('plan').replaceChildren(...(plan.length ? [
+    el('strong', {}, `${riders.length} rider${riders.length === 1 ? '' : 's'} makes ${plan.length} group${plan.length === 1 ? '' : 's'}`),
+    el('div', {}, `Riders in each: ${list('size')}`),
+    el('div', {}, `First-timers in each: ${list('first')}`),
+  ] : [el('div', {}, 'Add riders to see the group plan.')]));
 }
-$('ftSolo').onchange = updateWarning;
-updateWarning();
+$('size').onchange = renderPlan;
 
 $('shuffle').onclick = () => {
   if (!riders.length) return toast('Add riders first');
-  attempt(() => store.saveDraw(L.makeGroups(riders, options())), 'Groups shuffled');
+  attempt(() => store.saveDraw(L.makeGroups(riders, { size: $('size').value })), 'Groups shuffled');
 };
 $('clearGroups').onclick = () => confirm('Clear the groups? Riders are kept.') && attempt(() => store.clearDraw(), 'Groups cleared');
 $('copySummary').onclick = () => copy(L.whatsappSummary(L.resolveGroups(draw, riders)), 'Copied. Paste into WhatsApp.');
@@ -215,7 +220,7 @@ $('addSamples').onclick = () => attempt(async () => {
     const { rider } = L.cleanRider({
       fullName, email: `sample${i + 1}@example.com`, phone: `07700 90010${i}`, dob: `19${80 + i}-04-12`,
       gender: i % 2 ? 'Male' : 'Female', emergencyName: 'Sample Contact', emergencyPhone: `07700 90020${i}`,
-      firstTimer: i % 2 ? 'no' : 'yes', prefSize: '3', consent: true,
+      firstTimer: i % 2 ? 'no' : 'yes', consent: true,
     });
     await store.addRider(rider).catch((e) => { if (!(e instanceof DuplicateError)) throw e; });
   }

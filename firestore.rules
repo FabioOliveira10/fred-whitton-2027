@@ -16,8 +16,9 @@ service cloud.firestore {
     function validRider(id) {
       let d = request.resource.data;
       let fields = ['fullName', 'email', 'phone', 'dob', 'gender', 'club', 'emergencyName',
-                    'emergencyPhone', 'firstTimer', 'prefSize', 'consent', 'createdAt'];
-      return d.keys().hasOnly(fields) && d.keys().hasAll(fields)
+                    'emergencyPhone', 'firstTimer', 'consent', 'createdAt'];
+      // prefSize is no longer asked. Still accepted from a page opened before the change.
+      return d.keys().hasOnly(fields.concat(['prefSize'])) && d.keys().hasAll(fields)
         && d.email == id && d.email == d.email.lower()
         && text(d.email, 5, 120) && d.email.matches('^[^@ ]+@[^@ ]+[.][^@ ]+$')
         && text(d.fullName, 2, 80)
@@ -28,7 +29,7 @@ service cloud.firestore {
         && text(d.emergencyName, 1, 80)
         && text(d.emergencyPhone, 10, 30)
         && d.firstTimer is bool
-        && d.prefSize is int && d.prefSize >= 1 && d.prefSize <= 4
+        && (!('prefSize' in d) || (d.prefSize is int && d.prefSize >= 1 && d.prefSize <= 4))
         && d.consent == true
         && d.createdAt == request.time;
     }
