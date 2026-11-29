@@ -80,5 +80,12 @@ details button { margin-top: 10px; }
 dialog { width: min(92vw, 520px); border: 0; border-radius: 14px; }
 dialog button { margin-top: 10px; }
 .toast { position: fixed; left: 14px; right: 14px; bottom: 18px; margin: auto; max-width: 420px; background: var(--ink); color: #fff; padding: 12px 16px; border-radius: 10px; text-align: center; }
+.leaders { border: 2px solid var(--line); border-radius: 12px; margin: 14px 0 0; padding: 4px 14px 14px; }
+.leaders legend { font-weight: 800; padding: 0 6px; }
+.leaders p { margin: 6px 0; }
+.leaders label.check { min-height: 44px; margin: 0; padding: 8px 0; border-bottom: 1px solid var(--line); }
+.leaders .tag { margin-left: 8px; display: inline-block; }
+.leaders button { margin-top: 12px; }
+input[type=checkbox] { accent-color: var(--deep); }
 footer { background: var(--navy); color: #fff; padding: 22px 0; font-size: .95rem; }
 footer a { color: var(--mint-bright); }

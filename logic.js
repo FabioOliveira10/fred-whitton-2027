@@ -70,22 +70,32 @@ export function planGroups(total, firstTimers, size = 4) {
 /**
  * Builds random groups of up to `size` riders.
  * Group sizes differ by at most 1, and so does the number of first-timers in each group.
+ * leaders: rider IDs chosen as ride leaders. Give none, or exactly one per group.
+ * Each leader gets their own group and is its captain.
  */
-export function makeGroups(riders, { size = 4 } = {}, random = Math.random) {
+export function makeGroups(riders, { size = 4, leaders = [] } = {}, random = Math.random) {
   const count = Math.ceil(riders.length / Number(size));
-  const groups = Array.from({ length: count }, () => []);
+  const chosen = riders.filter((r) => leaders.includes(r.id));
+  if (chosen.length && chosen.length !== count) throw new RangeError(`Choose ${count} leaders, one per group.`);
+  const groups = Array.from({ length: count }, (_, i) => []);
+  shuffle(chosen, random).forEach((r, i) => groups[i].push(r));
 
-  // Deal first-timers, then everyone else, one at a time round the table.
-  const queue = [
-    ...shuffle(riders.filter((r) => r.firstTimer), random),
-    ...shuffle(riders.filter((r) => !r.firstTimer), random),
-  ];
-  queue.forEach((r, i) => groups[i % count].push(r));
+  // First-timers go where there are fewest of them, then everyone else fills the smallest groups.
+  const firsts = (g) => g.filter((m) => m.firstTimer).length;
+  const rest = riders.filter((r) => !chosen.includes(r));
+  for (const r of [...shuffle(rest.filter((x) => x.firstTimer), random), ...shuffle(rest.filter((x) => !x.firstTimer), random)]) {
+    shuffle(groups, random)
+      .sort((a, b) => (r.firstTimer
+        ? firsts(a) - firsts(b) || a.length - b.length
+        : a.length - b.length || firsts(b) - firsts(a)))[0]
+      .push(r);
+  }
 
   return shuffle(groups, random).map((members) => {
     const experienced = members.filter((m) => !m.firstTimer);
-    const captain = shuffle(experienced.length ? experienced : members, random)[0];
-    return { ids: shuffle(members, random).map((m) => m.id), captain: captain.id };
+    const leader = members.find((m) => chosen.includes(m));
+    const captain = leader || shuffle(experienced.length ? experienced : members, random)[0];
+    return { ids: shuffle(members, random).map((m) => m.id), captain: captain.id, ...(leader && { led: true }) };
   });
 }
 
@@ -95,7 +105,7 @@ export function resolveGroups(groups, riders) {
   return groups
     .map((g) => {
       const members = g.ids.map((id) => byId.get(id)).filter(Boolean);
-      return { members, captain: members.find((m) => m.id === g.captain) || members[0], lost: g.ids.length - members.length };
+      return { members, captain: members.find((m) => m.id === g.captain) || members[0], led: Boolean(g.led), lost: g.ids.length - members.length };
     })
     .filter((g) => g.members.length);
 }
@@ -111,7 +121,8 @@ export function whatsappSummary(resolved) {
     });
     out.push('');
   });
-  out.push('👑 = captain (enters the group, gets the result)');
+  const role = resolved.some((g) => g.led) ? 'ride leader and captain' : 'captain';
+  out.push(`👑 = ${role} (enters the group, gets the result)`);
   out.push('🆕 = first time at the Fred');
   out.push('');
   out.push('📅 Ballot: 1 to 10 Dec 2026, closes 21:00');

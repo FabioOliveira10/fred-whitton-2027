@@ -62,3 +62,24 @@ test('summary, captain pack, duplicates and CSV', () => {
   const csv = L.toCsv(L.withGroups([a, b], res));
   assert.ok(csv.includes(`"'=HYPERLINK(""x"")"`) && csv.includes('"+44 7700 900000"'));
 });
+
+test('one leader per group, groups still balanced', () => {
+  const isFirst = (f) => (id) => Number(id.slice(1)) < f;
+  for (let n = 1; n <= 24; n++) for (let f = 0; f <= n; f++) for (const size of [1, 2, 3, 4]) for (let go = 0; go < 4; go++) {
+    const riders = make(n, f);
+    const count = Math.ceil(n / size);
+    const leaders = L.shuffle(riders).slice(0, count).map((r) => r.id);
+    const groups = L.makeGroups(riders, { size, leaders });
+    assert.equal(groups.length, count);
+    assert.deepEqual(groups.flatMap((g) => g.ids).sort(), riders.map((r) => r.id).sort());
+    assert.ok(groups.every((g) => g.led && leaders.includes(g.captain) && g.ids.filter((id) => leaders.includes(id)).length === 1));
+    assert.ok(groups.every((g) => g.ids.length <= size));
+    assert.ok(spread(groups.map((g) => g.ids.length)) <= 1);
+    assert.ok(spread(groups.map((g) => g.ids.filter(isFirst(f)).length)) <= 1);
+  }
+});
+
+test('wrong number of leaders is refused', () => {
+  assert.throws(() => L.makeGroups(make(9, 3), { size: 3, leaders: ['r0'] }), RangeError);
+  assert.throws(() => L.makeGroups(make(9, 3), { size: 3, leaders: ['r0', 'r1', 'r2', 'r3'] }), RangeError);
+});

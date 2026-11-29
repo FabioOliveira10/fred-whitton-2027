@@ -1,4 +1,4 @@
-import * as L from './logic.js?v=2';
+import * as L from './logic.js?v=3';
 import { createStore, isDemo, DuplicateError } from './store.js';
 import { settings } from './firebase-config.js';
 
@@ -14,6 +14,10 @@ function el(tag, props = {}, ...children) {
 let store;
 let riders = [];
 let draw = [];
+// Ticked ride leaders, remembered on this device only.
+const LEADERS_KEY = 'fwc2027-leaders';
+let leaders = new Set();
+try { leaders = new Set(JSON.parse(localStorage.getItem(LEADERS_KEY)) || []); } catch { /* private mode */ }
 let stopData = null;
 let toastTimer;
 
@@ -121,6 +125,7 @@ function renderRiders() {
   $('statExp').textContent = riders.length - first;
 
   renderPlan();
+  renderLeaders();
 
   const dupes = L.findDuplicates(riders);
   $('dupes').hidden = !dupes.length;
@@ -162,12 +167,12 @@ function renderGroups() {
       el('p', { className: 'muted' }, `${solo ? 'Solo' : `${g.members.length} riders`} · ${first} first-timer${first === 1 ? '' : 's'}`),
       el('ul', {}, ...g.members.map((m) => el('li', {},
         m.fullName,
-        !solo && m.id === g.captain.id && el('span', { className: 'tag' }, 'Captain'),
+        !solo && m.id === g.captain.id && el('span', { className: 'tag' }, g.led ? 'Leader' : 'Captain'),
         m.firstTimer && el('span', { className: 'tag first' }, 'First-timer')))),
-      !solo && el('label', {}, 'Captain',
+      !solo && el('label', {}, g.led ? 'Leader and captain' : 'Captain',
         el('select', {
           onchange: (e) => {
-            const next = resolved.map((x, j) => ({ ids: x.members.map((m) => m.id), captain: j === i ? e.target.value : x.captain.id }));
+            const next = resolved.map((x, j) => ({ ids: x.members.map((m) => m.id), captain: j === i ? e.target.value : x.captain.id, ...(x.led && { led: true }) }));
             attempt(() => store.saveDraw(next), 'Captain changed');
           },
         }, ...g.members.map((m) => el('option', { value: m.id, selected: m.id === g.captain.id }, m.fullName)))),
@@ -188,11 +193,46 @@ function renderPlan() {
     el('div', {}, `First-timers in each: ${list('first')}`),
   ] : [el('div', {}, 'Add riders to see the group plan.')]));
 }
-$('size').onchange = renderPlan;
+$('size').onchange = () => { renderPlan(); renderLeaders(); };
+
+const chosenLeaders = () => riders.filter((r) => leaders.has(r.id)).map((r) => r.id);
+const groupCount = () => L.planGroups(riders.length, 0, $('size').value).length;
+
+function saveLeaders() {
+  try { localStorage.setItem(LEADERS_KEY, JSON.stringify([...leaders])); } catch { /* private mode */ }
+  renderLeaderStatus();
+}
+
+function renderLeaderStatus() {
+  const need = groupCount();
+  const have = chosenLeaders().length;
+  let text = `Tick ${need}, one per group. Or tick none for random captains.`;
+  if (have && have < need) text = `${have} of ${need} chosen. Tick ${need - have} more.`;
+  if (have > need) text = `${have} chosen but only ${need} group${need === 1 ? '' : 's'}. Untick ${have - need}.`;
+  if (have && have === need) text = `${have} of ${need} chosen. Ready to shuffle.`;
+  $('leaderStatus').textContent = text;
+  $('leaderStatus').className = !have || have === need ? 'plan' : 'warn';
+  $('clearLeaders').hidden = !have;
+}
+
+function renderLeaders() {
+  $('leaderBox').hidden = !riders.length;
+  $('leaderList').replaceChildren(...[...riders].sort((a, b) => a.fullName.localeCompare(b.fullName)).map((r) => el('label', { className: 'check' },
+    el('input', {
+      type: 'checkbox', checked: leaders.has(r.id),
+      onchange: (e) => { if (e.target.checked) leaders.add(r.id); else leaders.delete(r.id); saveLeaders(); },
+    }),
+    el('span', {}, r.fullName, r.firstTimer && el('span', { className: 'tag first' }, 'First-timer')))));
+  renderLeaderStatus();
+}
+$('clearLeaders').onclick = () => { leaders.clear(); saveLeaders(); renderLeaders(); };
 
 $('shuffle').onclick = () => {
   if (!riders.length) return toast('Add riders first');
-  attempt(() => store.saveDraw(L.makeGroups(riders, { size: $('size').value })), 'Groups shuffled');
+  const chosen = chosenLeaders();
+  if (chosen.length && chosen.length !== groupCount()) return toast(`Choose ${groupCount()} leaders, or none`);
+  if (draw.length && !confirm('Replace the current groups? Rider details are kept.')) return;
+  attempt(() => store.saveDraw(L.makeGroups(riders, { size: $('size').value, leaders: chosen })), 'Groups shuffled');
 };
 $('clearGroups').onclick = () => confirm('Clear the groups? Riders are kept.') && attempt(() => store.clearDraw(), 'Groups cleared');
 $('copySummary').onclick = () => copy(L.whatsappSummary(L.resolveGroups(draw, riders)), 'Copied. Paste into WhatsApp.');

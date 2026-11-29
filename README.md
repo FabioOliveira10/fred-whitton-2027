@@ -10,7 +10,8 @@ Riders add their details on their phones. The organiser sees them live, makes gr
 
 1. Riders send their details.
 2. The organiser picks the most riders per group (4, 3, 2 or solo).
-3. A randomiser makes the groups. First-timers are split evenly.
+3. Optional: tick the ride leaders, one per group. Each leader gets a group and is its captain.
+4. A randomiser makes the groups. First-timers are split evenly.
 
 Example: 9 riders with 3 first-timers makes 3 groups of 3, one first-timer in each.
 
